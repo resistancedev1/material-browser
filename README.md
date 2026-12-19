@@ -7,9 +7,6 @@
 
 **Material** is an independent fork of [Firefox Nightly](https://www.mozilla.org/firefox/channel/desktop/#nightly) for Macs with Apple silicon running macOS 13 or later.
 
-Material creates its own profile on first launch. Choose **Import from Firefox** to copy bookmarks and browsing history, or **Start browsing** to start fresh. You can reopen the welcome screen at `about:welcome`.
-
-See the [macOS build guide](macos/README.md) to build the app and create a drag-and-drop DMG.
 
 ### Stealth
 
