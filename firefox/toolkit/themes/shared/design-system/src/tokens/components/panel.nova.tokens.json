@@ -1,0 +1,12 @@
+{
+  "background": {
+    "color": {
+      "@base": {
+        "value": {
+          "nativeTheme": "Field",
+          "default": "{popup.background.color}"
+        }
+      }
+    }
+  }
+}

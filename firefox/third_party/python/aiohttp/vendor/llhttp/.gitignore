@@ -1,0 +1,14 @@
+node_modules/
+npm-debug.log
+test/tmp/
+lib/
+build/
+release/
+
+# Keep files distributed with the upstream Firefox source tree.
+!/build/
+/build/*
+!/build/llhttp.h
+!/build/c/
+/build/c/*
+!/build/c/llhttp.c

@@ -1,0 +1,243 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src chrome://material-stealth; style-src chrome://material-stealth chrome://global/skin/design-system/material.css" />
+    <title>Material Stealth</title>
+    <link rel="localization" href="browser/appmenu.ftl" />
+    <link rel="stylesheet" href="chrome://global/skin/design-system/material.css" />
+    <link rel="stylesheet" href="tab.css" />
+    <script defer src="tab.js"></script>
+  </head>
+  <body>
+    <template id="shape-template">
+      <span class="shape-rail">
+        <span class="shape-burst"></span>
+        <span class="shape-burst"></span>
+        <span class="shape-run">
+          <span class="shape-impact">
+            <svg viewBox="0 0 100 100" aria-hidden="true"><path fill-rule="evenodd"/></svg>
+          </span>
+        </span>
+      </span>
+    </template>
+    <section>
+      <div id="startup-loader" class="shape-loader" aria-hidden="true"></div>
+      <p role="status" data-l10n-id="stealth-starting"></p>
+      <button hidden data-l10n-id="stealth-retry"></button>
+      <button hidden id="tor-stop" data-l10n-id="stealth-cancel"></button>
+    </section>
+    <header hidden>
+      <nav>
+        <strong><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2 21 5v6q0 7-9 11Q3 18 3 11V5Z M8 12l3 3 5-6"/></svg>Stealth</strong>
+        <select id="tabs" data-l10n-id="stealth-tabs"></select>
+        <button data-op="new" class="icon" data-l10n-id="stealth-new">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg>
+        </button>
+        <button data-op="close" class="icon" data-l10n-id="stealth-close">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></svg>
+        </button>
+        <button id="connect" disabled popovertarget="connections" aria-haspopup="dialog">
+          <span id="network"></span>
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div id="connections" popover role="dialog" aria-labelledby="connections-title">
+          <h2 id="connections-title" data-l10n-id="stealth-connections"></h2>
+          <button id="route-tor" role="switch" aria-checked="false" aria-labelledby="tor-label" aria-describedby="tor-status">
+            <span>
+              <span id="tor-label" data-l10n-id="stealth-route-tor"></span>
+              <small id="tor-status" data-l10n-id="stealth-offline"></small>
+            </span>
+          </button>
+          <button role="switch" aria-checked="false" id="route-proxy" aria-labelledby="proxy-label" aria-describedby="proxy-status">
+            <span>
+              <span id="proxy-label" data-l10n-id="stealth-route-proxy"></span>
+              <small id="proxy-status" data-l10n-id="stealth-offline"></small>
+            </span>
+          </button>
+          <button id="route-mac" role="switch" aria-checked="false" aria-labelledby="mac-label" aria-describedby="mac-status" autofocus>
+            <span>
+              <span id="mac-label" data-l10n-id="stealth-route-mac"></span>
+              <small id="mac-status"></small>
+            </span>
+          </button>
+        </div>
+        <button hidden id="resume" data-op="resume"></button>
+        <button id="requests" aria-controls="request-panel" aria-expanded="false" data-l10n-id="stealth-requests"></button>
+        <button id="tools" data-l10n-id="stealth-tools"></button>
+      </nav>
+      <form>
+        <button type="button" data-op="back" class="icon" data-l10n-id="stealth-back">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
+        </button>
+        <button type="button" data-op="forward" class="icon" data-l10n-id="stealth-forward">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+        </button>
+        <button type="button" data-op="reload" class="icon" data-l10n-id="stealth-reload">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 10a8 8 0 1 0 0 5M20 4v6h-6"/></svg>
+        </button>
+        <button type="button" data-op="home" class="icon" data-l10n-id="stealth-home">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 11 12 3l10 8M5 9v12h5v-7h4v7h5V9"/></svg>
+        </button>
+        <input id="url" required maxlength="4096" dir="ltr" spellcheck="false" autocomplete="off" data-l10n-id="stealth-url" />
+        <button type="submit" class="icon" data-l10n-id="stealth-go">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+        </button>
+        <div id="page-loader" class="shape-loader" hidden role="progressbar" data-l10n-id="stealth-loading"></div>
+      </form>
+      <output hidden id="session-error" data-l10n-id="stealth-session-error"></output>
+      <output id="notice"></output>
+    </header>
+    <div class="workspace">
+      <main>
+        <canvas class="blank" hidden width="1024" height="640" tabindex="0" data-l10n-id="stealth-display"></canvas>
+        <div id="test-page" hidden>
+          <div class="request-bar">
+            <h1 data-l10n-id="stealth-test-title"></h1>
+            <button id="leave-test" data-l10n-id="stealth-test-leave"></button>
+          </div>
+          <p data-l10n-id="stealth-test-help"></p>
+          <form id="test-submit">
+            <label for="test-value" data-l10n-id="stealth-test-message"></label>
+            <input id="test-value" required maxlength="200" value="Hello" autocomplete="off" />
+            <button type="submit" value="GET" data-l10n-id="stealth-test-get"></button>
+            <button type="submit" value="POST" data-l10n-id="stealth-test-post"></button>
+          </form>
+          <output id="test-result" role="status"></output>
+        </div>
+      </main>
+      <aside hidden id="request-panel" aria-labelledby="requests-title">
+        <div class="request-bar">
+          <h1 id="requests-title" data-l10n-id="stealth-requests"></h1>
+          <button id="open-test" aria-controls="test-page" aria-expanded="false" data-l10n-id="stealth-test-open"></button>
+          <button id="clear-requests" data-l10n-id="stealth-requests-clear"></button>
+          <button id="close-requests" class="icon" data-l10n-id="stealth-requests-close">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></svg>
+          </button>
+        </div>
+        <div class="request-bar" id="request-filters">
+          <button data-filter="" aria-pressed="true" data-l10n-id="stealth-requests-all"></button>
+          <button data-filter="GET" aria-pressed="false">GET</button>
+          <button data-filter="POST" aria-pressed="false">POST</button>
+          <output id="request-count"></output>
+        </div>
+        <p data-l10n-id="stealth-requests-hint"></p>
+        <div id="request-list">
+          <p id="request-empty" data-l10n-id="stealth-requests-empty"></p>
+          <div id="request-rows"></div>
+        </div>
+        <details id="local-editor">
+          <summary data-l10n-id="stealth-request-edit"></summary>
+          <p data-l10n-id="stealth-request-local"></p>
+          <form id="local-form">
+            <select id="local-method" data-l10n-id="stealth-request-method">
+              <option>GET</option>
+              <option>POST</option>
+            </select>
+            <input id="local-path" value="/echo" dir="ltr" maxlength="1024" required autocomplete="off" spellcheck="false" data-l10n-id="stealth-request-path" />
+            <textarea hidden id="local-body" rows="3" dir="ltr" maxlength="4096" autocomplete="off" spellcheck="false" data-l10n-id="stealth-request-body"></textarea>
+            <button id="local-send" type="submit" data-l10n-id="stealth-request-send"></button>
+            <button id="local-cancel" type="reset" data-l10n-id="stealth-cancel"></button>
+            <output id="local-reply" dir="ltr"></output>
+          </form>
+        </details>
+      </aside>
+    </div>
+    <dialog aria-labelledby="tools-title">
+      <h1 id="tools-title" data-l10n-id="stealth-tools"></h1>
+      <output id="metrics"></output>
+      <div id="file-loader" class="shape-loader" hidden role="progressbar" data-l10n-id="stealth-loading"></div>
+      <h2 data-l10n-id="stealth-exchange"></h2>
+      <textarea maxlength="32768" rows="4" data-l10n-id="stealth-clipboard"></textarea>
+      <div>
+        <button id="send" data-l10n-id="stealth-send"></button>
+        <button id="read" data-l10n-id="stealth-read"></button>
+        <button id="copy" data-l10n-id="stealth-copy"></button>
+      </div>
+      <h2 data-l10n-id="stealth-files"></h2>
+      <p data-l10n-id="stealth-files-hint"></p>
+      <div>
+        <input type="file" hidden />
+        <button id="upload" data-l10n-id="stealth-upload"></button>
+        <button id="refresh" data-l10n-id="stealth-refresh"></button>
+        <select id="files" data-l10n-id="stealth-downloads"></select>
+        <button id="save" data-l10n-id="stealth-save"></button>
+        <button disabled id="delete" data-l10n-id="stealth-delete"></button>
+      </div>
+      <h2 data-l10n-id="stealth-profile"></h2>
+      <label id="usage" for="storage"></label>
+      <progress id="storage"></progress>
+      <p id="snapshot-info"></p>
+      <div>
+        <button data-action="snapshot" data-l10n-id="stealth-snapshot"></button>
+        <button disabled data-action="discard" data-l10n-id="stealth-discard"></button>
+        <button disabled data-action="restore" data-l10n-id="stealth-restore"></button>
+        <button data-action="reset" data-l10n-id="stealth-reset"></button>
+      </div>
+      <footer>
+        <output id="result"></output>
+        <button id="done" data-l10n-id="stealth-done"></button>
+      </footer>
+    </dialog>
+    <dialog id="tor-settings" aria-labelledby="tor-title">
+      <h1 id="tor-title" data-l10n-id="stealth-route-tor"></h1>
+      <p data-l10n-id="stealth-tor-hint"></p>
+      <form method="dialog">
+        <label for="transport" data-l10n-id="stealth-tor-method"></label>
+        <select id="transport">
+          <option value="snowflake" data-l10n-id="stealth-snowflake"></option>
+          <option value="obfs4" data-l10n-id="stealth-obfs4"></option>
+        </select>
+        <label hidden id="bridge-label" for="bridge" data-l10n-id="stealth-bridge-label"></label>
+        <input hidden disabled required id="bridge" dir="ltr" maxlength="512" autocomplete="off" spellcheck="false" />
+        <output hidden id="bridge-error" data-l10n-id="stealth-bridge-error"></output>
+        <footer>
+          <button type="button" id="tor-cancel" data-l10n-id="stealth-cancel"></button>
+          <button type="submit" data-l10n-id="stealth-connect"></button>
+        </footer>
+      </form>
+    </dialog>
+    <dialog id="proxy-settings" aria-labelledby="proxy-title">
+      <h1 id="proxy-title" data-l10n-id="stealth-route-proxy"></h1>
+      <p id="proxy-hint" data-l10n-id="stealth-proxy-hint"></p>
+      <form method="dialog" autocomplete="off">
+        <label for="proxy-kind" data-l10n-id="stealth-proxy-kind"></label>
+        <select id="proxy-kind">
+          <option value="https">HTTPS</option>
+          <option value="http">HTTP</option>
+          <option value="socks5">SOCKS5</option>
+        </select>
+        <div class="proxy-fields">
+          <label><span data-l10n-id="stealth-proxy-host"></span>
+            <input id="proxy-host" required dir="ltr" spellcheck="false" maxlength="253" />
+          </label>
+          <label><span data-l10n-id="stealth-proxy-port"></span>
+            <input id="proxy-port" type="number" required min="1" max="65535" dir="ltr" />
+          </label>
+        </div>
+        <div class="proxy-fields" id="proxy-auth">
+          <label><span data-l10n-id="stealth-proxy-user"></span>
+            <input id="proxy-user" spellcheck="false" maxlength="255" autocomplete="off" />
+          </label>
+          <label><span data-l10n-id="stealth-proxy-password"></span>
+            <input id="proxy-password" type="password" maxlength="255" autocomplete="new-password" />
+          </label>
+        </div>
+        <p hidden id="proxy-warning" data-l10n-id="stealth-proxy-warning"></p>
+        <output hidden id="proxy-message" aria-live="polite"></output>
+        <footer>
+          <button type="button" id="proxy-cancel" data-l10n-id="stealth-cancel"></button>
+          <button type="submit" id="proxy-submit" data-l10n-id="stealth-connect"></button>
+        </footer>
+      </form>
+    </dialog>
+    <dialog id="confirmation" aria-labelledby="question">
+      <p id="question"></p>
+      <bdi id="filename"></bdi>
+      <footer>
+        <button id="cancel" autofocus data-l10n-id="stealth-cancel"></button>
+        <button id="accept"></button>
+      </footer>
+    </dialog>
+  </body>
+</html>

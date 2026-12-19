@@ -1,0 +1,192 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+#main-window {
+  --tab-border-radius: var(--md-sys-shape-corner-large);
+  --toolbarbutton-border-radius: var(--md-sys-shape-corner-full);
+  --urlbar-border-radius: calc(var(--urlbar-height) / 2);
+  --urlbarview-border-radius: var(--urlbar-border-radius);
+  --urlbar-inner-border-radius: var(--md-sys-shape-corner-medium);
+  --urlbar-height: max(40px, 1.5em);
+  --panel-menuitem-padding-inline: var(--space-medium);
+
+  &[uidensity="compact"] {
+    --urlbar-height: max(32px, 1.5em);
+  }
+
+  &[uidensity="touch"] {
+    --urlbar-height: max(56px, 1.5em);
+    --panel-menuitem-padding-block: var(--space-large);
+  }
+
+  @media not ((forced-colors) or (prefers-contrast)) {
+    &:not([lwtheme]) {
+      --toolbox-background-image: none;
+      --toolbox-background-color: var(--md-sys-color-surface-container);
+      --toolbox-background-color-inactive: var(--md-sys-color-surface-container-low);
+      --toolbox-text-color: var(--md-sys-color-on-surface);
+      --toolbox-text-color-inactive: var(--md-sys-color-on-surface-variant);
+      --toolbar-background-color: var(--md-sys-color-surface);
+      --toolbar-text-color: var(--md-sys-color-on-surface);
+      --toolbarbutton-background-color-hover: var(--md-hover);
+      --toolbarbutton-background-color-active: var(--md-pressed);
+      --toolbarbutton-icon-fill: var(--md-sys-color-on-surface-variant);
+      --toolbarbutton-icon-fill-attention: var(--md-sys-color-primary);
+      --toolbar-field-background-color: var(--md-sys-color-surface-container-high);
+      --toolbar-field-background-color-focus: var(--md-sys-color-surface-container-high);
+      --toolbar-field-text-color: var(--md-sys-color-on-surface);
+      --toolbar-field-text-color-focus: var(--md-sys-color-on-surface);
+      --toolbar-field-border-color: transparent;
+      --toolbar-field-border-color-focus: var(--md-sys-color-primary);
+      --chrome-content-separator-color: var(--md-sys-color-outline-variant);
+      --tab-background-color: transparent;
+      --tab-border-color-accent: none;
+      --tab-background-color-selected: var(--md-sys-color-secondary-container);
+      --tab-text-color-selected: var(--md-sys-color-on-secondary-container);
+      --tab-background-color-hover: var(--md-hover);
+      --tab-box-shadow-selected: none;
+      --tab-border-color-selected: transparent;
+      --urlbar-box-background-color: var(--md-hover);
+      --urlbar-box-background-color-hover: var(--md-pressed);
+      --urlbarview-background-color-selected: var(--md-sys-color-secondary-container);
+      --urlbarview-text-color-selected: var(--md-sys-color-on-secondary-container);
+      --urlbarview-text-color-action: var(--md-sys-color-primary);
+    }
+  }
+}
+
+#appMenu-popup {
+  font-size: var(--font-size-large);
+  @media not ((forced-colors) or (prefers-contrast)) {
+    :root:not([lwtheme]) & {
+      --panel-separator-color: var(--md-sys-color-outline-variant);
+    }
+  }
+
+  .panel-subview-body > .subviewbutton {
+    min-height: 2.5em;
+  }
+}
+
+#TabsToolbar .tab-label {
+  font-weight: var(--button-font-weight);
+  letter-spacing: 0.1px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #main-window:not([customizing]) {
+    --md-motion-spring: cubic-bezier(0.25, 1.55, 0.4, 1);
+    --toolbarbutton-motion-scale: 0.82;
+    --toolbarbutton-motion-duration-release: 260ms;
+    --toolbarbutton-motion-easing: var(--md-motion-spring);
+
+    & #tabbrowser-tabs:not([movingtab], [movingtab-group]) .tab-background[fadein] {
+      transition: background-color 160ms var(--motion-easing-emphasized);
+
+      &[selected]:not([multiselected]) {
+        animation: material-tab-select 310ms var(--motion-easing-standard);
+      }
+    }
+
+    & :is(#tabs-newtab-button, #new-tab-button, #vertical-tabs-newtab-button) .toolbarbutton-icon {
+      transition:
+        rotate 320ms var(--md-motion-spring),
+        background-color 150ms var(--motion-easing-emphasized);
+    }
+
+    & :is(#tabs-newtab-button, #new-tab-button, #vertical-tabs-newtab-button):hover .toolbarbutton-icon {
+      rotate: 90deg;
+    }
+
+    & #urlbar[focused]:not([suppress-focus-border]) > .urlbar-background {
+      animation: material-urlbar-focus 280ms var(--motion-easing-emphasized);
+    }
+
+    & #appMenu-popup .panel-viewcontainer[panelopen] #appMenu-mainView > .panel-subview-body {
+      animation: material-menu-enter 220ms var(--motion-easing-emphasized);
+    }
+
+    & #appMenu-mainView .subviewbutton > .toolbarbutton-text {
+      transition: translate 180ms var(--motion-easing-emphasized);
+    }
+
+    & #appMenu-mainView .subviewbutton:not([disabled]):hover > .toolbarbutton-text {
+      translate: 3px;
+
+      &:dir(rtl) {
+        translate: -3px;
+      }
+    }
+
+    @media not ((forced-colors) or (prefers-contrast)) {
+      &:not([lwtheme]) #navigator-toolbox .toolbarbutton-1:not([disabled]) {
+        & > .toolbarbutton-icon {
+          position: relative;
+        }
+
+        & > .toolbarbutton-icon::after {
+          content: "";
+          position: absolute;
+          inset: 0;
+          pointer-events: none;
+          background-color: var(--toolbarbutton-background-color-active);
+          border-radius: inherit;
+          opacity: 0;
+          scale: 1;
+          transition:
+            scale 260ms var(--motion-easing-emphasized),
+            opacity 280ms ease-out;
+        }
+
+        &:active:hover > .toolbarbutton-icon::after {
+          opacity: 1;
+          scale: 0.45;
+          transition: none;
+        }
+      }
+    }
+  }
+
+  @keyframes material-tab-select {
+    from {
+      scale: 0.9 0.78;
+      border-radius: var(--border-radius-medium);
+    }
+
+    55% {
+      scale: 1 1.06;
+    }
+
+    to {
+      scale: 1;
+      border-radius: var(--tab-border-radius);
+    }
+  }
+
+  @keyframes material-urlbar-focus {
+    from {
+      scale: 0.99 0.88;
+    }
+
+    60% {
+      scale: 1 1.035;
+    }
+
+    to {
+      scale: 1;
+    }
+  }
+
+  @keyframes material-menu-enter {
+    from {
+      opacity: var(--opacity-deemphasized-strong);
+      translate: 0 -8px;
+    }
+
+    to {
+      opacity: 1;
+      translate: 0;
+    }
+  }
+}

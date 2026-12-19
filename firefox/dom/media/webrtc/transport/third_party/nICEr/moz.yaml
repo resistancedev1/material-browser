@@ -1,0 +1,22 @@
+schema: 1
+
+bugzilla:
+  product: Core
+  component: "WebRTC: Networking"
+
+origin:
+  name: nICEr
+  description: ICE (Interactive Connectivity Establishment) library used by WebRTC
+  notes: >-
+    Mozilla is the de facto maintainer of nICEr, and development happens
+    in-tree. The upstream repository was last synced from mozilla-central in
+    2015 and is not tracked anymore. release and revision record the upstream
+    commit the in-tree copy derives from.
+
+  url: https://github.com/resiprocate/nICEr/
+
+  release: b14598f34d12373069693a1f0535fe354a3f1fd5
+  revision: b14598f34d12373069693a1f0535fe354a3f1fd5
+
+  license: BSD-3-Clause
+  license-file: COPYRIGHT

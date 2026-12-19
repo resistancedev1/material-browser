@@ -1,0 +1,5 @@
+-r mozbase_local_requirements.txt
+
+pyyaml==6.0.2
+toml==0.10.2
+tomlkit==0.12.3

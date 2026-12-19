@@ -1,0 +1,133 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+import { RUN_SEARCH } from "moz-src:///browser/components/aiwindow/models/Tools.sys.mjs";
+import { ToolBroker } from "moz-src:///browser/components/aiwindow/models/tools/ToolBroker.sys.mjs";
+
+/**
+ * @import { ActionLogChip, ActionLogConfig, ActionLogLabel } from "moz-src:///browser/components/aiwindow/models/tools/Tool.sys.mjs"
+ */
+
+export const ACTION_LOG_UI_TYPE = "action-log";
+
+const EMPTY_ROWS = Object.freeze([]);
+
+/**
+ * A link embedded inside an action log label. Requires a matching
+ * <a data-l10n-name> in the l10n message.
+ *
+ * @typedef {object} ActionLogLabelLink
+ * @property {string} l10nName - matches data-l10n-name on the rendered anchor
+ * @property {string} href - URL the anchor opens
+ */
+
+/**
+ * UI metadata used by the action log - keyed by tool name
+ *
+ * @type {Map<string, ActionLogConfig>}
+ */
+const TOOL_ACTION_LOG_CONFIG = new Map([
+  [
+    RUN_SEARCH,
+    {
+      label: { l10nId: "action-log-searched-web" },
+      pendingLabel: { l10nId: "action-log-searching-web" },
+    },
+  ],
+]);
+
+function resolveSupportUrl(supportPage) {
+  return (
+    Services.urlFormatter.formatURLPref("app.support.baseURL") + supportPage
+  );
+}
+
+/**
+ * Look up the action log UI config for a given tool. Tools without an entry
+ * default to suppressed (show: false)
+ *
+ * @param {string} toolName
+ * @param {object} [body] - tool result body. A `pending` body means the tool
+ *   is still running, so the in-progress label is used for the row.
+ * @param {object} [args] - parsed tool call arguments
+ * @returns {{ show: boolean, label: ActionLogLabel | null, pendingLabel: ActionLogLabel | null, link: ActionLogLabelLink | null }}
+ */
+export function getActionLogConfigForTool(toolName, body, args) {
+  const brokerTool = ToolBroker.getTool(toolName);
+  /** @type {?ActionLogConfig} */
+  const cfg = brokerTool
+    ? brokerTool.actionLog
+    : TOOL_ACTION_LOG_CONFIG.get(toolName);
+  if (!cfg) {
+    return { show: false, label: null, pendingLabel: null, link: null };
+  }
+  const completedLabel =
+    typeof cfg.label === "function" ? cfg.label(body, args) : cfg.label;
+  const link = cfg.link
+    ? {
+        l10nName: cfg.link.l10nName,
+        href: resolveSupportUrl(cfg.link.supportPage),
+      }
+    : null;
+  let pendingLabel =
+    typeof cfg.pendingLabel === "function"
+      ? cfg.pendingLabel(args)
+      : (cfg.pendingLabel ?? null);
+  if (pendingLabel && link) {
+    pendingLabel = { ...pendingLabel, link };
+  }
+  // A still-running tool carries a `pending` placeholder body; show its
+  // in-progress label on the row rather than the completed one.
+  const label = body?.pending
+    ? (pendingLabel ?? completedLabel)
+    : completedLabel;
+  return {
+    show: true,
+    label,
+    pendingLabel,
+    link,
+  };
+}
+
+/**
+ * Look up the action log website chips for a given tool
+ *
+ * @param {string} toolName
+ * @param {object} body - tool result body
+ * @param {object} [args] - parsed tool call args (URL tokens already expanded)
+ * @returns {Array<ActionLogChip>}
+ */
+export function getActionLogChipsForTool(toolName, body, args) {
+  const adapter = ToolBroker.getTool(toolName)?.actionLog?.chips;
+  return adapter ? (adapter(body, args) ?? EMPTY_ROWS) : EMPTY_ROWS;
+}
+
+/**
+ * Build a single action log row in the shape <ai-action-result>
+ * The renderer collects the rows from a turn's tool messages
+ * into a single grouped card
+ *
+ * @param {string} toolName
+ * @param {ActionLogLabel | string} label
+ * @param {object} body - tool result body
+ * @param {object} [args] - parsed tool call args
+ * @param {ActionLogLabelLink} [link] - optional link embedded in the label
+ * @returns {{ labelL10nId?: string, labelL10nArgs?: object, label?: string, link?: ActionLogLabelLink, items: Array<ActionLogChip> }}
+ */
+export function buildActionLogRow(toolName, label, body, args, link) {
+  const row = { items: getActionLogChipsForTool(toolName, body, args) };
+
+  if (link?.href) {
+    row.link = link;
+  }
+
+  if (label && typeof label === "object" && label.l10nId) {
+    row.labelL10nId = label.l10nId;
+    row.labelL10nArgs = label.l10nArgs;
+  } else {
+    row.label = typeof label === "string" ? label : "";
+  }
+
+  return row;
+}

@@ -1,0 +1,42 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="color-scheme" content="dark" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src chrome:; style-src chrome:; img-src chrome:;" />
+    <title data-l10n-id="material-welcome-title"></title>
+    <link rel="icon" href="chrome://branding/content/icon32.png" />
+    <link rel="localization" href="preview/onboarding.ftl" />
+    <link rel="stylesheet" href="chrome://browser/content/aboutwelcome/material.css" />
+    <script defer src="chrome://browser/content/aboutwelcome/material.js"></script>
+  </head>
+  <body>
+    <main>
+      <svg id="logo" viewBox="0 0 100 100" aria-hidden="true">
+        <circle cx="50" cy="50" r="50" fill="#9875fa"/>
+        <g id="needle">
+          <path fill="#d8caff" d="M25 75 39 39 61 61Z"/>
+          <path fill="#fff" d="M75 25 39 39 61 61Z"/>
+        </g>
+      </svg>
+      <section>
+        <h1 data-l10n-id="material-welcome-heading"><span data-l10n-name="name"></span></h1>
+        <div id="actions">
+          <button id="start" data-l10n-id="material-welcome-start"></button>
+          <button id="import" class="secondary" data-l10n-id="material-import"></button>
+        </div>
+        <form hidden>
+          <label for="profile" data-l10n-id="material-import-profile"></label>
+          <select id="profile"></select>
+          <div class="choices">
+            <label><input id="bookmarks" type="checkbox" checked/><span data-l10n-id="material-import-bookmarks"></span></label>
+            <label><input id="history" type="checkbox" checked/><span data-l10n-id="material-import-history"></span></label>
+          </div>
+          <button id="copy" data-l10n-id="material-import-copy"></button>
+          <button id="back" class="secondary" type="button" data-l10n-id="material-import-back"></button>
+        </form>
+        <p role="status"></p>
+      </section>
+    </main>
+  </body>
+</html>

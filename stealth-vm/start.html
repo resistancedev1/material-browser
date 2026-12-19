@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<title>Material Stealth</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101419;color:#eef3f8;font:16px "DejaVu Sans",sans-serif;min-height:100vh;display:grid;place-items:center}
+main{width:min(600px,84vw)}header{display:flex;align-items:center;gap:14px;color:#99dfce;letter-spacing:3px;font-size:13px}
+h1{font-size:42px;font-weight:400;letter-spacing:-1.6px;margin:32px 0 16px}
+p{color:#a7b5bf;line-height:1.6;margin:0 0 32px}
+label{font-size:14px;color:#c1ced4}input{display:block;width:100%;margin-top:10px;padding:18px;border:1px solid #39474f;border-radius:12px;background:#1a2229;color:white;font:inherit;outline-color:#99dfce}
+footer{border-top:1px solid #303940;margin-top:48px;padding-top:20px;display:flex;justify-content:space-between;font-size:13px;color:#91a2ae}
+</style>
+<main>
+<header><svg width="32" height="36" viewBox="0 0 32 36" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 2 30 7V17Q30 27 16 34Q2 27 2 17V7Z"/><path d="m9 17 5 5 9-10"/></svg>MATERIAL / STEALTH</header>
+<h1>Изолированный браузер</h1>
+<p>Chromium запущен в Alpine Linux. Профиль хранится в ВМ.<br>Заметка сохранится в профиле этой виртуальной машины.</p>
+<label>Локальная заметка<input maxlength="120" placeholder="Напиши что-нибудь и перезапусти окно" autocomplete="off"></label>
+<footer><span>Alpine Linux · ARM64</span><span>Chromium · киоск</span></footer>
+</main>
+<script>
+const input=document.querySelector('input');
+input.value=localStorage.note || '';
+input.oninput=()=>localStorage.note=input.value;
+const test=location.hash.match(/^#(write|read)-([A-F0-9-]{36})$/);
+if(test){
+  if(test[1]==='write') localStorage.marker=test[2];
+  document.title=localStorage.marker===test[2]?'Verified '+test[2]:'Missing marker';
+}
+</script>
+</html>

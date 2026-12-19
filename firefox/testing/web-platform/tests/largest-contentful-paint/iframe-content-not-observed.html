@@ -1,0 +1,18 @@
+<!DOCTYPE HTML>
+<meta charset=utf-8>
+<head>
+<title>Largest Contentful Paint: do NOT observe elements from same-origin iframes</title>
+<script src="/resources/testharness.js"></script>
+<script src="/resources/testharnessreport.js"></script>
+<script src="resources/largest-contentful-paint-helpers.js"></script>
+</head>
+<body>
+<script>
+  assert_implements(window.LargestContentfulPaint,
+                    "LargestContentfulPaint is not implemented");
+  // After a delay, assume that no entry was produced.
+  assertNoLCPEntry(undefined, {duration: 200,
+      name: 'Element in child iframe is not observed, even if same-origin.'});
+</script>
+<iframe src='resources/iframe-with-content.html'></iframe>
+</body>

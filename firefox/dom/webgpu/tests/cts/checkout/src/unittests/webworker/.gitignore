@@ -1,0 +1,5 @@
+# DIRECTORY RESERVED FOR GENERATED FILES. See gen_listings_and_webworkers.
+*
+
+# Keep files distributed with the upstream Firefox source tree.
+!/.gitignore

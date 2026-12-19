@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<installer-gui-script minSpecVersion="2">
+  <title>Material Browser</title>
+  <options customize="never" hostArchitectures="arm64" require-scripts="false"/>
+  <domains enable_anywhere="false" enable_currentUserHome="false" enable_localSystem="true"/>
+  <volume-check>
+    <allowed-os-versions><os-version min="13.0"/></allowed-os-versions>
+  </volume-check>
+  <welcome file="Welcome.html"/>
+  <conclusion file="Conclusion.html"/>
+  <choices-outline><line choice="material"/></choices-outline>
+  <choice id="material" visible="false" title="Material Browser">
+    <pkg-ref id="org.mozilla.materialbrowser.pkg"/>
+  </choice>
+  <pkg-ref id="org.mozilla.materialbrowser.pkg" onConclusion="none">#Material.pkg</pkg-ref>
+</installer-gui-script>

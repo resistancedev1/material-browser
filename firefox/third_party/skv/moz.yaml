@@ -1,0 +1,29 @@
+schema: 1
+
+bugzilla:
+  product: Core
+  component: SQLite and Embedded Database Bindings
+
+origin:
+  name: skv
+  description: A CRUD key-value store interface backed by rusqlite
+  url: https://github.com/mozilla/mzkv
+  release: 06ff7bfce90f3c74240ebf59839c3caaeb09996e (2026-12-11T12:48:56Z).
+  revision: 06ff7bfce90f3c74240ebf59839c3caaeb09996e
+  license: MPL-2.0
+
+updatebot:
+    maintainer-phab: jari
+    maintainer-bz: jjalkanen@mozilla.com
+    tasks:
+      - type: vendoring
+        enabled: true
+        frequency: 4 weeks
+
+vendoring:
+  url: https://github.com/mozilla/mzkv
+  source-hosting: github
+  vendor-directory: third_party/skv
+
+  exclude:
+    - "docs/**"

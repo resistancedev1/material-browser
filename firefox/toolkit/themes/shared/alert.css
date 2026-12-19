@@ -1,0 +1,219 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+@import url("chrome://global/skin/global.css");
+
+@namespace url("http://www.mozilla.org/keymaster/gatekeeper/there.is.only.xul");
+
+#alertBox {
+  border: var(--border-width) solid threedshadow;
+  background-color: -moz-Dialog;
+  color: -moz-DialogText;
+}
+
+@media (-moz-platform: windows) {
+  #alertNotification {
+    appearance: none;
+    background: transparent;
+  }
+
+  #alertBox {
+    margin: 10px;
+    border-radius: var(--border-radius-xsmall);
+    /* stylelint-disable-next-line stylelint-plugin-mozilla/use-design-tokens -- Mimics native Windows styling */
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.59);
+  }
+
+  @media (not (prefers-contrast)) and (prefers-color-scheme: light) {
+    #alertBox {
+      /* stylelint-disable stylelint-plugin-mozilla/use-design-tokens -- Mimics native Windows styling */
+      border-color: rgba(107, 107, 107, 0.3);
+      background-color: rgba(255, 255, 255, 0.9);
+      color: rgba(0, 0, 0, 0.9);
+      /* stylelint-enable stylelint-plugin-mozilla/use-design-tokens */
+    }
+  }
+}
+
+@media (-moz-platform: macos) {
+  #alertNotification {
+    appearance: none;
+    background: transparent;
+  }
+
+  #alertBox {
+    border-radius: var(--border-radius-xsmall);
+  }
+}
+
+#alertBox[animate] {
+  animation-timing-function: cubic-bezier(0.12, 1.23, 0.48, 1.09);
+}
+
+#alertBox[animate][clicked] {
+  animation-duration: 0.6s;
+  animation-name: alert-clicked-animation;
+}
+
+/* This is used if the close button is clicked
+   before the animation has finished. */
+#alertBox[animate][closing] {
+  animation-duration: 0.6s;
+  animation-name: alert-closing-animation;
+}
+
+#alertBox[animate]:not([clicked], [closing]):hover {
+  /* !important is necessary because CSS animations have highest
+     importance in the cascade with exception to !important rules. */
+  opacity: 1 !important;
+}
+
+@keyframes alert-animation {
+  from {
+    opacity: 0;
+  }
+  5% {
+    opacity: 1;
+  }
+  95% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes alert-clicked-animation {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes alert-closing-animation {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+#alertIcon {
+  margin-top: 6px;
+  margin-inline-start: 8px;
+  margin-inline-end: 0;
+  margin-bottom: 0;
+  width: var(--icon-size);
+  min-height: var(--icon-size);
+  max-height: var(--icon-size);
+}
+
+@media (resolution: 2dppx) {
+  #alertIcon {
+    image-rendering: -moz-crisp-edges;
+  }
+}
+
+#alertImage {
+  width: var(--size-image-xlarge);
+  height: var(--size-image-xlarge);
+  object-fit: scale-down;
+  margin: 0 7px 7px;
+}
+
+.alertTextBox {
+  padding-top: 4px;
+  /* The text box width is increased to make up for the lack of image when one
+     is not provided. 349px is the text box width when a picture is present,
+     255px, plus the width of the image, 80px, and the margins, 7px each. */
+  /* stylelint-disable-next-line stylelint-plugin-mozilla/use-design-tokens */
+  width: 349px;
+}
+
+#alertBox[hasImage] > box > #alertTextBox {
+  /* stylelint-disable-next-line stylelint-plugin-mozilla/use-design-tokens -- No matching size design token */
+  width: 255px;
+}
+
+#alertBox:not([hasImage]) > box > #alertTextBox {
+  padding-inline-start: 8px;
+}
+
+#alertTextLabel {
+  padding-inline-end: 8px;
+  margin: 0;
+}
+
+.alertTitle {
+  flex: 1;
+  font-weight: var(--font-weight-bold);
+  padding: 6px 8px 0;
+  margin: 0;
+  /* stylelint-disable-next-line stylelint-plugin-mozilla/use-design-tokens -- No matching size design token */
+  width: 255px;
+}
+
+#alertFooter {
+  align-items: flex-start;
+}
+
+#alertBox:not([hasOrigin]) > box > #alertTextBox,
+#alertFooter {
+  padding-bottom: 5px;
+}
+
+#alertSourceLabel {
+  flex: 1;
+  /* stylelint-disable-next-line stylelint-plugin-mozilla/use-design-tokens -- Smallest design token is 1rem */
+  font-size: 83.334%;
+  color: GrayText;
+  margin: 0;
+}
+
+#alertSettings {
+  appearance: none;
+  background-color: transparent;
+  border-width: 0;
+  border-radius: var(--border-radius-xlarge);
+  min-width: 0;
+  list-style-image: url("chrome://global/skin/icons/settings.svg");
+  -moz-context-properties: fill;
+  fill: currentColor;
+  margin-inline-end: 4px;
+  margin-bottom: 0;
+}
+
+#alertSettings > .button-box {
+  padding: 0;
+}
+
+#alertSettings .button-icon {
+  margin: 0;
+}
+
+#alertSettings:hover,
+#alertSettings[open] {
+  color: var(--button-text-color-ghost-hover);
+}
+
+#alertSettings:hover {
+  background-color: var(--button-background-color-ghost-hover);
+}
+
+#alertSettings[open],
+#alertSettings:hover:active {
+  background-color: var(--button-background-color-ghost-active);
+}
+
+#alertSettings[focusedViaMouse]:-moz-focusring {
+  outline: none;
+}
+
+#alertSettings > .button-box > .button-menu-dropmarker,
+#alertSettings > .button-box > .box-inherit > .button-text {
+  display: none;
+}

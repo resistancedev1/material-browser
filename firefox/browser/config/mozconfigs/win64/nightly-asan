@@ -1,0 +1,22 @@
+. "$topsrcdir/build/mozconfig.win-common"
+. "$topsrcdir/browser/config/mozconfigs/common"
+. "$topsrcdir/browser/config/mozconfigs/win64/common-win64"
+
+if test -z "$USE_ARTIFACT"; then
+  ac_add_options --enable-debug-symbols=-gline-tables-only
+fi
+
+. "$topsrcdir/build/win64/mozconfig.asan"
+
+export MOZ_PACKAGE_JSSHELL=1
+export MOZ_PKG_SPECIAL=asan
+
+# Disable telemetry
+ac_add_options MOZ_TELEMETRY_REPORTING=
+
+. "$topsrcdir/build/mozconfig.common.override"
+
+# Sanitizer builds don't publish the crash reporter symbols.
+if test -n "$USE_ARTIFACT"; then
+  ac_add_options --disable-artifact-build-symbols
+fi

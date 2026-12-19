@@ -1,0 +1,25 @@
+<!doctype html>
+<meta charset=utf-8>
+<title>Largest Contentful Paint: observe element with css generated image</title>
+<script src="/resources/testharness.js"></script>
+<script src="/resources/testharnessreport.js"></script>
+<script src="resources/largest-contentful-paint-helpers.js"></script>
+<style>
+  #target {
+    content: url('/images/lcp-256x256.png');
+  }
+</style>
+<body>
+<script>
+setup({"hide_test_state": true});
+promise_test(async () => {
+  assert_implements(window.LargestContentfulPaint, "LargestContentfulPaint is not implemented");
+  const beforeLoad = performance.now();
+  const url = window.location.origin + '/images/lcp-256x256.png';
+  const entries = await observeLCP({url}, {settleMs: 100});
+  assert_equals(entries.length, 1);
+  checkImage(entries[0], url, 'target', 65536, beforeLoad);
+}, 'Largest Contentful Paint: CSS generated image is observable.');
+</script>
+<div id="target"></div>
+</body>

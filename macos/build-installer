@@ -1,0 +1,24 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+tmp=$(mktemp -d "${TMPDIR:-/tmp}/material-pkg.XXXXXXXX")
+trap 'rm -rf "$tmp"' EXIT
+
+# Use the packaged application (omni.ja), never the symlinked development bundle.
+stealth-vm/run --build
+macos/stage "$tmp/root"
+info="$tmp/root/Material.app/Contents/Info.plist"
+version=$(plutil -extract CFBundleShortVersionString raw "$info")
+build=$(plutil -extract CFBundleVersion raw "$info")
+out="$PWD/Material-$version-arm64.pkg"
+
+pkgbuild --analyze --root "$tmp/root" "$tmp/components.plist"
+plutil -replace 0.BundleIsRelocatable -bool NO "$tmp/components.plist" 2>/dev/null ||
+    plutil -insert 0.BundleIsRelocatable -bool NO "$tmp/components.plist"
+pkgbuild --root "$tmp/root" --component-plist "$tmp/components.plist" \
+    --identifier org.mozilla.materialbrowser.pkg --version "$build" \
+    --install-location /Applications --ownership recommended "$tmp/Material.pkg"
+productbuild --distribution macos/Distribution.xml --package-path "$tmp" \
+    --resources macos/resources "$tmp/Installer.pkg"
+mv "$tmp/Installer.pkg" "$out"
+echo "$out"
