@@ -1,0 +1,33 @@
+#!/bin/sh
+set -e
+export DISPLAY=:0
+printf '%s\n' '<!doctype html><title>New Tab</title>' > /run/blank.html
+chmod 644 /run/blank.html
+mkdir -p /run/user/1000
+chown 1000:1000 /run/user/1000
+chmod 700 /run/user/1000
+test ! -x /sbin/apk
+
+# USB enumeration can finish after the console is available.
+for i in $(seq 1 50); do
+    if [ -c /dev/input/event1 ] && [ -c /dev/dri/card0 ]; then break; fi
+    sleep .1
+done
+for event in /sys/class/input/event*; do
+    case "$(cat "$event/device/name")" in
+        *Keyboard*) keyboard=${event##*/} ;;
+        *Digitizer*) pointer=${event##*/} ;;
+    esac
+done
+sed -i "s/KEYBOARD/${keyboard:?}/;s/POINTER/${pointer:?}/" /run/xorg.conf
+Xorg :0 vt1 -nolisten tcp -config /run/xorg.conf -logfile /tmp/X.log -noreset >/tmp/xorg.log 2>&1 &
+xpid=$!
+for i in $(seq 1 50); do
+    if xset s off 2>/dev/null; then break; fi
+    sleep .1
+done
+xset q >/dev/null || { tail -40 /tmp/X.log; exit 1; }
+su browser -s /bin/sh -c 'export XDG_RUNTIME_DIR=/run/user/1000; exec python3 /run/bridge.py' \
+    >/tmp/bridge.log 2>&1 || { tail -15 /tmp/bridge.log; exit 1; }
+kill "$xpid"
+wait "$xpid" || :

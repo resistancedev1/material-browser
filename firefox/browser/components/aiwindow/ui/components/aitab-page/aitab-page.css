@@ -1,0 +1,82 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+:host {
+  display: flex;
+  flex-direction: column;
+  min-block-size: 100vh;
+
+  --aitab-footer-bloom: light-dark(var(--color-violet-desaturated-20, var(--color-violet-10)), var(--color-violet-desaturated-70, var(--color-violet-80)));
+  --aitab-sheet-background-color: light-dark(var(--color-white), var(--color-violet-desaturated-90, #1b0533));
+  --aitab-sheet-background-image: radial-gradient(ellipse 100% 240px at 50% calc(100% + 38px), var(--aitab-footer-bloom), 25%, transparent);
+  --aitab-sheet-radius: 128px;
+  --aitab-sheet-padding-block-end: 60px;
+  --aitab-header-gap: 56px;
+  --aitab-section-gap: 56px;
+
+  @media (width > 820px) {
+    --aitab-header-gap: 80px;
+    --aitab-section-gap: 100px;
+  }
+
+  @media (forced-colors) {
+    --aitab-sheet-background-image: none;
+  }
+}
+
+.aitab-sheet {
+  display: flex;
+  flex-grow: 1;
+  flex-direction: column;
+  z-index: 1;
+  /* stylelint-disable-next-line stylelint-plugin-mozilla/use-design-tokens */
+  padding-block-end: var(--aitab-sheet-padding-block-end);
+  border-block-end: var(--border-width) solid var(--border-color-transparent);
+  /* stylelint-disable-next-line stylelint-plugin-mozilla/use-design-tokens */
+  border-end-start-radius: var(--aitab-sheet-radius);
+  /* stylelint-disable-next-line stylelint-plugin-mozilla/use-design-tokens */
+  border-end-end-radius: var(--aitab-sheet-radius);
+  background-color: var(--aitab-sheet-background-color);
+  background-image: var(--aitab-sheet-background-image);
+  background-origin: border-box;
+}
+
+aitab-header {
+  @media (width > 820px) {
+    /* stylelint-disable-next-line stylelint-plugin-mozilla/use-design-tokens */
+    max-width: 1170px;
+    /* stylelint-disable-next-line stylelint-plugin-mozilla/use-design-tokens */
+    margin-inline: max(120px, (100% - 1170px) / 2);
+  }
+}
+
+.aitab-blocks {
+  display: flex;
+  flex-direction: column;
+  /* stylelint-disable-next-line stylelint-plugin-mozilla/use-design-tokens */
+  gap: var(--aitab-section-gap);
+  /* stylelint-disable-next-line stylelint-plugin-mozilla/use-design-tokens */
+  max-width: 1170px;
+  /* stylelint-disable-next-line stylelint-plugin-mozilla/use-design-tokens */
+  margin-block: var(--aitab-header-gap) 0;
+  /* stylelint-disable-next-line stylelint-plugin-mozilla/use-design-tokens */
+  margin-inline: 32px;
+
+  @media (width > 390px) {
+    /* stylelint-disable-next-line stylelint-plugin-mozilla/use-design-tokens */
+    margin-inline: 80px;
+  }
+
+  @media (width > 820px) {
+    /* stylelint-disable-next-line stylelint-plugin-mozilla/use-design-tokens */
+    margin-inline: max(120px, (100% - 1170px) / 2);
+  }
+}
+
+aitab-footer {
+  /* stylelint-disable-next-line stylelint-plugin-mozilla/use-design-tokens */
+  margin-block-start: calc(-1 * var(--aitab-sheet-radius));
+  /* stylelint-disable-next-line stylelint-plugin-mozilla/use-design-tokens */
+  padding-block-start: var(--aitab-sheet-radius);
+}

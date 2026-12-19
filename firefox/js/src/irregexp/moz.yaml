@@ -1,0 +1,47 @@
+schema: 1
+
+bugzilla:
+  product: Core
+  component: "JavaScript Engine"
+
+origin:
+  name: irregexp
+  description: A fast regular expression engine from V8
+  url: https://v8.dev
+
+  release: 6076b53d475344a3ed2234bb4da09120f3dc1b32 (Fri Dec 11 16:51:54 2026).
+  revision: 6076b53d475344a3ed2234bb4da09120f3dc1b32
+
+  license: BSD-3-Clause
+  license-file: LICENSE.v8
+
+vendoring:
+  url: https://chromium.googlesource.com/v8/v8.git
+  source-hosting: googlesource
+  vendor-directory: js/src/irregexp/
+  skip-steps: ['fetch']
+  stages:
+    - name: import
+      actions:
+        - action: run-script
+          script: 'import-irregexp.py'
+          args: ['{revision}']
+          cwd: '{yaml_dir}'
+        - action: apply-patches
+          patches:
+          - patches/public-regexp-destructor.patch
+          - patches/icu4x.patch
+          - patches/iostream-include.patch
+          - patches/remove-using-enum.patch
+          - patches/regexp-tracer-unique-ptr.patch
+          - patches/fix-include.patch
+          - patches/unused-variables.patch
+
+updatebot:
+  maintainer-phab: iain
+  maintainer-bz: iireland@mozilla.com
+  try-preset: sm-shell
+  tasks:
+    - type: vendoring
+      enabled: True
+      frequency: 1 week

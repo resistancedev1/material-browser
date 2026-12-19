@@ -1,0 +1,6 @@
+<plist version="1.0"><dict>
+<key>CFBundleExecutable</key><string>Stealth</string>
+<key>CFBundleIdentifier</key><string>local.material.StealthVM</string>
+<key>CFBundleName</key><string>Stealth</string>
+<key>CFBundlePackageType</key><string>APPL</string>
+</dict></plist>

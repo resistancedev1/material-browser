@@ -1,0 +1,67 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")"
+umask 077
+case "$*" in
+    ""|--build|--test) ;;
+    *) echo "Usage: ./run [--build|--test]" >&2; exit 2 ;;
+esac
+mkdir -p .build
+app="$PWD/Material Stealth.app"
+resources="$app/Contents/Resources"
+exe="$app/Contents/MacOS/Stealth"
+swiftc -target arm64-apple-macosx13.0 -module-cache-path "$PWD/.build/cache" main.swift WebRelay.swift Proxy.swift -o .build/host
+recipe=$(shasum -a 256 init packages.py | shasum -a 256)
+if [[ ! -e .build/rootfs.raw || ! -e .build/profile.raw || ! -f .build/recipe || $(<.build/recipe) != "$recipe" ]]; then
+    python3 guest.py --builder
+    (
+        cd .build
+        codesign --force --sign - --entitlements ../vm.plist host
+        python3 ../packages.py
+        mkfile -n 1m rootfs.tmp
+        ./host "$PWD/rootfs.tmp" resolve - > resolve.log
+        grep -q '^STEALTH OK' resolve.log || { tail resolve.log; exit 1; }
+        python3 ../packages.py resolve.log
+        mkfile -n 1g profile.tmp
+        mkfile -n 2g image.tmp
+        ./host "$PWD/image.tmp" build - > image.log
+        grep -q '^STEALTH OK' image.log || { tail image.log; exit 1; }
+        mv profile.tmp profile.raw
+        mv image.tmp rootfs.raw
+        echo "$recipe" > recipe
+    )
+fi
+python3 guest.py
+mkdir -p "$resources" "$app/Contents/MacOS"
+bundle=tor-expert-bundle-macos-aarch64-16.0.4.tar.gz
+if [[ ! -f ".build/$bundle" ]]; then
+    curl -fsSL --retry 2 "https://dist.torproject.org/torbrowser/16.0.4/$bundle" -o ".build/$bundle.part"
+    mv ".build/$bundle.part" ".build/$bundle"
+fi
+echo "cad68d130daeaa24a10a6dd3c42174f5c20cbc0a91e84a9e0a88422fafebf0c8  .build/$bundle" | shasum -a 256 -c -
+mkdir -p "$resources/Tor"
+tar xzf ".build/$bundle" -C "$resources/Tor" tor/tor tor/libevent-2.1.7.dylib \
+    tor/pluggable_transports/lyrebird tor/pluggable_transports/pt_config.json docs
+codesign --force --sign - "$resources/Tor/tor/tor"
+cp Info.plist "$app/Contents/"
+cp .build/host "$exe"
+for asset in Image initrd.gz rootfs.raw profile.raw; do
+    cp -c ".build/$asset" "$resources/$asset"
+done
+codesign --force --sign - --entitlements vm.plist "$app"
+case "${1:-}" in
+    --build) codesign --verify "$app" ;;
+    --test)
+        dir=$(mktemp -d "$PWD/.build/check.XXXXXX")
+        token=$(uuidgen)
+        for mode in write read; do
+            "$exe" "$dir/test.raw" "$mode" "$token" | tee "$dir/session.log"
+            grep -q '^VSOCK READY' "$dir/session.log"
+            grep -q '^STEALTH OK' "$dir/session.log"
+        done
+        unlink "$dir/session.log"
+        unlink "$dir/test.raw"
+        unlink "$dir/test.raw.lock"
+        rmdir "$dir" ;;
+    *) exec "$exe" ;;
+esac

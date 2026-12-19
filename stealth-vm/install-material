@@ -1,0 +1,9 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")"
+shopt -s nullglob
+resources=(../firefox/obj-*/dist/Material.app/Contents/Resources)
+[[ ${#resources[@]} == 1 ]] || { echo "Expected one build of Material" >&2; exit 1; }
+codesign --verify --strict "Material Stealth.app"
+cp -cR "Material Stealth.app" "${resources[0]}/"
+codesign --verify --strict "${resources[0]}/Material Stealth.app"

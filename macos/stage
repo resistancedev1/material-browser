@@ -1,0 +1,31 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+shopt -s nullglob
+builds=(firefox/obj-*/dist/firefox/Material.app)
+[[ ${#builds[@]} == 1 ]] || { echo "Run ./mach package in firefox first." >&2; exit 1; }
+app="$1/Material.app"
+[[ ! -e "$app" ]] || { echo "Staging directory must be empty." >&2; exit 1; }
+mkdir -p "$1"
+cp -cR "${builds[0]}" "$app"
+res="$app/Contents/Resources"
+[[ -s "$res/omni.ja" && -s "$res/browser/omni.ja" ]]
+vm="$res/Material Stealth.app"
+cp -cR "stealth-vm/Material Stealth.app" "$vm"
+# pkgbuild assigns root ownership. All users need access to the read-only VM templates.
+chmod -R a+rX,go-w "$vm"
+codesign --verify --strict "$vm"
+cp macos/Material.ini "$res/"
+clang -arch arm64 -mmacosx-version-min=11.0 -Os -Wall -Werror -framework Foundation \
+    macos/Launcher.m -o "$app/Contents/MacOS/Material"
+plutil -replace CFBundleExecutable -string Material "$app/Contents/Info.plist"
+plutil -replace LSMinimumSystemVersion -string 13.0 "$app/Contents/Info.plist"
+if [[ -n $(find "$app" -type l -print -quit) ]]; then
+    echo "Unexpected symlink in standalone build" >&2
+    exit 1
+fi
+# Sign the Firefox helpers before sealing the outer bundle. Keep Stealth's VM entitlement.
+find "$app/Contents/MacOS" "$app/Contents/Frameworks" -depth \( -name '*.app' -o -name '*.framework' \) \
+    -exec codesign --force --sign - '{}' \;
+codesign --force --sign - "$app"
+codesign --verify --deep --strict "$app"

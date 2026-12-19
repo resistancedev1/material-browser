@@ -1,0 +1,50 @@
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at http://mozilla.org/MPL/2.0/.
+---
+# Each task here is expanded for every build with the `reproducible`
+# attribute, comparing it with its reproduced copy.
+task-defaults:
+    fail-on-diff: true
+    run-on-projects: ['release']
+    reproducible-pairs: true
+    symbol:
+        by-label:
+            build-linux64-shippable/opt: Linux64
+            build-linux64-aarch64-shippable/opt: Linux64-aarch64
+            build-macosx64-x64-shippable/opt: Macosx64
+            build-macosx64-aarch64-shippable/opt: Macosx64-aarch64
+            build-android-arm-shippable/opt: Android-arm
+            build-android-aarch64-shippable/opt: Android-aarch64
+            build-android-x86_64-shippable/opt: Android-x86_64
+
+reproducible-{label}:
+    artifact:
+        by-label:
+            build-android-.*: target.maven.zip
+            default: null
+    pre-diff-commands:
+        by-label:
+            build-android-.*:
+                - find a b -type f ! -name '*.aar' -delete
+            default: []
+
+reproducible-{label}-generated-files:
+    symbol-suffix: g
+    artifact: target.generated-files.tar.gz
+    pre-diff-commands:
+        by-label:
+            build-android-.*:
+                # AIDL generated sources contain the command line that generated them,
+                # which contains a random temporary path. We normalize those before
+                # diffing.
+                - >-
+                    find a b -type f -path '*/generated/aidl_source_output_dir/*' -name '*.java'
+                    -exec sed -i -E '/^ \* Using: /s@-d/tmp/aidl[0-9]+\.d @-d/tmp/aidl.d @g' {} +
+            default: []
+    extra-args: >-
+        --exclude b/*_yamls.cached
+
+reproducible-{label}-rust-artifacts:
+    symbol-suffix: r
+    artifact: target.rust-artifacts.txt

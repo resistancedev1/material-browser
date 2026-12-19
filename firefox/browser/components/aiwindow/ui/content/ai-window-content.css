@@ -1,0 +1,26 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+:root {
+  /* override --background-color-canvas from tokens-shared.css */
+  background-color: transparent;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+#ai-window-wrapper {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+
+  @media (not (forced-colors)) {
+    /* Background color is needed in order to have the blur effect on the edges of the chat but keep the box-shadow working in the ai-window fullpage host */
+    /* stylelint-disable-next-line stylelint-plugin-mozilla/use-design-tokens */
+    background-color: var(--ai-background-color);
+  }
+}

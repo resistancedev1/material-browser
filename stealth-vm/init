@@ -1,0 +1,73 @@
+#!/bin/sh
+export PATH=/bin:/sbin:/usr/bin:/usr/sbin
+mount -t devtmpfs devtmpfs /dev
+mount -t proc proc /proc
+mount -t sysfs sysfs /sys
+exec </dev/hvc0 >/dev/hvc0 2>&1
+
+fail() {
+    echo "STEALTH FAIL $*"
+    sync
+    poweroff -f
+    sleep 60
+}
+for driver in /drivers/*; do
+    insmod "$driver" || fail "$driver"
+done
+ip link set lo up
+mkdir -p /rootfs
+case "$(cat /proc/cmdline)" in
+    *stealth.test=build*|*stealth.test=resolve*)
+        mkdir /repo
+        mount -t virtiofs -o ro repo /repo || fail repo
+        printf '/repo/main\n/repo/community\n' >/etc/apk/repositories
+        packages="busybox alpine-baselayout musl-utils ca-certificates chromium xorg-server xf86-input-evdev xkeyboard-config font-dejavu python3 xprop xset xclip"
+        case "$(cat /proc/cmdline)" in
+            *stealth.test=resolve*)
+                # apk prints the URLs before attempting to open uncached files.
+                apk --no-progress fetch -R --url e2fsprogs $packages 2>/tmp/errors || {
+                    grep -v 'No such file or directory' /tmp/errors && fail resolve
+                }
+                echo "STEALTH OK"
+                poweroff -f
+                sleep 60 ;;
+        esac
+        apk add --no-progress --no-cache e2fsprogs || fail tools
+        mkfs.ext4 -q -F /dev/vda || fail format
+        mkfs.ext4 -q -F /dev/vdb || fail profile
+        mount -t ext4 /dev/vda /rootfs || fail mount
+        mkdir -p /rootfs/etc/apk
+        cp -r /etc/apk/keys /etc/apk/repositories /rootfs/etc/apk/
+        mkdir /rootfs/repo
+        mount --bind /repo /rootfs/repo || fail bind
+        apk --root /rootfs --initdb --no-progress --no-cache add $packages || fail packages
+        chroot /rootfs /bin/busybox adduser -D -u 1000 browser || fail user
+        mkdir -p /rootfs/etc/chromium/policies/managed || fail policy
+        echo '{"DefaultSensorsSetting":2,"HttpAllowlist":["[*.]onion"],"WebRtcIPHandling":"disable_non_proxied_udp"}' > /rootfs/etc/chromium/policies/managed/stealth.json || fail policy
+        rm -rf /rootfs/sbin/apk /rootfs/etc/apk /rootfs/lib/apk /rootfs/usr/lib/libapk* /rootfs/var/cache/apk
+        umount /rootfs/repo || fail repo
+        sync
+        umount /rootfs || fail unmount
+        echo "STEALTH OK"
+        poweroff -f
+        sleep 60 ;;
+esac
+mount -t ext4 -o ro,noload /dev/vdb /rootfs || fail system
+cd /rootfs
+mkdir -p /dev/shm /dev/pts
+mount -t tmpfs -o mode=1777 tmpfs /dev/shm
+mount -t devpts devpts /dev/pts
+for dir in dev sys proc; do
+    mount --rbind /$dir "$dir" || fail "$dir"
+done
+mount -t tmpfs -o mode=1777 tmpfs tmp
+mount -t tmpfs tmpfs run
+mount -t ext4 -o nodev,nosuid,noexec /dev/vda home/browser || fail profile
+chown 1000:1000 home/browser
+cp /web.py /silence.wav /pattern.y4m /session /bridge.py /display.py /control.py /xorg.conf /start.html run/
+chroot . /bin/sh /run/session || fail session
+sync
+umount home/browser || fail unmount
+echo "STEALTH OK"
+poweroff -f
+sleep 60
