@@ -20,7 +20,6 @@ Closing the tab shuts down the virtual machine. All routes share the same Chromi
 
 Each Material profile has its own Stealth disk. You can save a snapshot of your Chromium profile, restore it later or use **Reset profile** to start fresh. Resetting the profile keeps your saved snapshot.
 
-See the [Stealth guide](stealth-vm/README.md) (in Russian) for setup, storage and testing details.
 
 ### License
 
